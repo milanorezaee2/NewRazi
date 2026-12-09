@@ -96,7 +96,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
           </span>
         </div>
 
-        <div className="grid scale-[0.96] gap-6 py-1 md:py-6 lg:py-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
+        <div className="grid scale-[0.93] gap-6 py-1 md:py-6 lg:py-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
           {/* ── Editorial column ── */}
           <div className="min-w-0">
             <div className="flex items-center gap-4">
@@ -145,7 +145,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
           </div>
 
           {/* ── Framed video plate ── */}
-          <div className="relative min-w-0 lg:w-[88%] lg:justify-self-center">
+          <div className="relative mx-auto w-[calc(100%-min(71px,12%))] min-w-0 lg:w-[calc(88%-71px)] lg:justify-self-center">
             <div className="relative rounded-[26px] border border-white/12 bg-white/[0.04] p-2.5 shadow-[0_40px_90px_-50px_rgba(0,0,0,0.95)] backdrop-blur-[2px]">
               <PortfolioHeroVideo
                 src={video.src}
