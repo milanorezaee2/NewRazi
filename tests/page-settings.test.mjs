@@ -159,3 +159,59 @@ test("slide paths are validated at the admin boundary", () => {
   assert.match(validation, /pages\.\$\{pageKey\}\.hero\.slides/);
   assert.match(validation, /same-origin image path/);
 });
+
+test("legacy hero settings preserve the existing framing and automatic height", () => {
+  const pages = resolvePages({ portfolio: { hero: { scrim: 60, intervalMs: 0 } } });
+  assert.equal(pages.portfolio.hero.scrim, 60);
+  assert.equal(pages.portfolio.hero.intervalMs, 0);
+  for (const page of [pages.portfolio, pages.academy]) {
+    assert.equal(page.hero.focusX, 50);
+    assert.equal(page.hero.focusY, 50);
+    assert.equal(page.hero.minHeightMobile, 0);
+    assert.equal(page.hero.minHeightDesktop, 0);
+    assert.equal(exports.heroHeightStyle(page.hero), undefined);
+  }
+});
+
+test("hero framing and safe minimum heights survive normalization and are bounded", () => {
+  const pages = resolvePages({
+    portfolio: { hero: { focusX: 17, focusY: 83, minHeightMobile: 600, minHeightDesktop: 900 } },
+    academy: { hero: { focusX: -4, focusY: 500, minHeightMobile: -1, minHeightDesktop: 10000 } },
+  });
+  assert.deepEqual(
+    [pages.portfolio.hero.focusX, pages.portfolio.hero.focusY, pages.portfolio.hero.minHeightMobile, pages.portfolio.hero.minHeightDesktop],
+    [17, 83, 600, 900],
+  );
+  assert.deepEqual(exports.heroHeightStyle(pages.portfolio.hero), {
+    "--hero-min-height-mobile": "600px",
+    "--hero-min-height-desktop": "900px",
+  });
+  assert.deepEqual(
+    [pages.academy.hero.focusX, pages.academy.hero.focusY, pages.academy.hero.minHeightMobile, pages.academy.hero.minHeightDesktop],
+    [0, 100, 0, 2200],
+  );
+  const roundtrip = resolvePages(JSON.parse(JSON.stringify(pages)));
+  assert.deepEqual(roundtrip.portfolio.hero, pages.portfolio.hero);
+});
+
+test("both hero renderers use the saved controls and zero disables automatic rotation", () => {
+  const portfolio = read("src/components/portfolio/PortfolioHero.tsx");
+  const portfolioPage = read("src/app/[locale]/portfolio/page.tsx");
+  const academy = read("src/app/[locale]/academy/page.tsx");
+  const backdrop = read("src/components/ui/CinematicBackdrop.tsx");
+  const editor = read("src/components/admin/PageHeroManager.tsx");
+  assert.match(portfolioPage, /heroControls=\{pages\.portfolio\.hero\}/);
+  assert.match(portfolio, /heroHeightStyle\(heroControls\)/);
+  assert.match(portfolio, /focusX=\{heroControls\.focusX\}/);
+  assert.match(portfolio, /interval=\{intervalMs \?\? 7000\}/);
+  assert.match(portfolio, /fa \? copy\?\.titleFa : copy\?\.titleEn/);
+  assert.match(academy, /heroHeightStyle\(pages\.academy\.hero\)/);
+  assert.match(academy, /focusY=\{pages\.academy\.hero\.focusY\}/);
+  assert.match(academy, /interval=\{pages\.academy\.hero\.intervalMs\}/);
+  assert.match(backdrop, /interval <= 0/);
+  assert.match(backdrop, /objectPosition/);
+  assert.match(editor, /minHeightMobile/);
+  assert.match(editor, /minHeightDesktop/);
+  assert.match(editor, /focusX/);
+  assert.match(editor, /focusY/);
+});

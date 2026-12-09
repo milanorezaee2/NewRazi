@@ -33,7 +33,7 @@ import { enrichPortfolio } from "@/lib/data/queries";
 import { isPublishedPortfolio, isStudioPortfolio } from "@/lib/artist/portfolio";
 import { getCspNonce } from "@/lib/security/nonce";
 import { getEditableRouteMetadata } from "@/lib/site-seo";
-import { heroSlides, isSectionVisible, resolvePages } from "@/lib/page-settings";
+import { heroHeightStyle, heroSlides, isSectionVisible, resolvePages } from "@/lib/page-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -260,15 +260,17 @@ export default async function AcademyPage({
       {academyBanners.map((banner) => <SiteContentBanner key={banner.id} banner={banner} locale={locale} />)}
 
       {/* ── Hero ──────────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden bg-[#0c1018] text-white">
+      <section className="hero-managed-height relative isolate overflow-hidden bg-[#0c1018] text-white" style={heroHeightStyle(pages.academy.hero)}>
         {/* Four frames from the school's own material: ornament, the making,
             a repeat study, and a finished colourway. */}
         <CinematicBackdrop
           slides={academySlides.length ? academySlides : [{ src: "/images/education/e04.jpg" }]}
           scrim="light"
           tint={pages.academy.hero.scrim}
+          focusX={pages.academy.hero.focusX}
+          focusY={pages.academy.hero.focusY}
           priority
-          interval={pages.academy.hero.intervalMs > 0 ? pages.academy.hero.intervalMs : 7500}
+          interval={pages.academy.hero.intervalMs}
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_55%_at_80%_0%,rgba(201,162,39,0.16)_0%,rgba(12,16,24,0)_60%)]" />
 

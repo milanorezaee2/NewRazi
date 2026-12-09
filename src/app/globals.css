@@ -911,6 +911,16 @@ html[dir="rtl"] {
   font-family: var(--font-fa-display) !important;
 }
 
+/* Hero minimum heights are optional; the content can always grow beyond them. */
+.hero-managed-height {
+  min-height: var(--hero-min-height-mobile, 0px);
+}
+@media (min-width: 768px) {
+  .hero-managed-height {
+    min-height: var(--hero-min-height-desktop, 0px);
+  }
+}
+
 /* ---------- Portfolio hero title — lighter fa font weight ------------------ */
 html[lang="fa"] .pf-hero-title,
 html[lang="fa"] .pf-hero-title span {

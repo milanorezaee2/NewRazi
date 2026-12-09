@@ -31,6 +31,8 @@ export function CinematicBackdrop({
   scrim = "light",
   /** 0–100 override for the flat legibility layer (from the page settings). */
   tint,
+  focusX = 50,
+  focusY = 50,
   priority,
 }: {
   slides: CinematicSlide[];
@@ -38,6 +40,8 @@ export function CinematicBackdrop({
   className?: string;
   scrim?: "light" | "heavy";
   tint?: number;
+  focusX?: number;
+  focusY?: number;
   priority?: boolean;
 }) {
   const frames = slides.filter((slide) => slide.src);
@@ -59,7 +63,7 @@ export function CinematicBackdrop({
   );
 
   useEffect(() => {
-    if (frames.length < 2 || !playing || reduced) {
+    if (frames.length < 2 || !playing || reduced || interval <= 0) {
       if (timer.current) window.clearTimeout(timer.current);
       timer.current = null;
       return;
@@ -91,6 +95,7 @@ export function CinematicBackdrop({
             fill
             priority={priority && frameIndex === 0}
             sizes="100vw"
+            style={focusX !== 50 || focusY !== 50 ? { objectPosition: `${focusX}% ${focusY}%` } : undefined}
             className={cn(
               "object-cover object-center",
               /* The push runs once per frame and is skipped for reduced motion. */
@@ -154,14 +159,16 @@ export function CinematicBackdrop({
               <span className="hidden text-[10px] tabular-nums tracking-[0.28em] text-white/40 sm:block" dir="ltr">
                 {String(index + 1).padStart(2, "0")} / {String(frames.length).padStart(2, "0")}
               </span>
-              <button
-                type="button"
-                onClick={() => setPlaying((value) => !value)}
-                aria-label={playing ? "Pause the sequence" : "Play the sequence"}
-                className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 text-white/60 transition-colors hover:border-white/50 hover:text-white"
-              >
-                {playing ? <Pause className="h-3 w-3" /> : <Play className="ms-0.5 h-3 w-3 fill-current" />}
-              </button>
+              {interval > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setPlaying((value) => !value)}
+                  aria-label={playing ? "Pause the sequence" : "Play the sequence"}
+                  className="flex h-7 w-7 items-center justify-center rounded-full border border-white/25 text-white/60 transition-colors hover:border-white/50 hover:text-white"
+                >
+                  {playing ? <Pause className="h-3 w-3" /> : <Play className="ms-0.5 h-3 w-3 fill-current" />}
+                </button>
+              )}
             </div>
           </div>
         </div>

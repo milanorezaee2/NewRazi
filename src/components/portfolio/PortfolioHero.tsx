@@ -5,6 +5,7 @@ import { PortfolioHeroVideo } from "./PortfolioHeroVideo";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import type { Locale, Localized } from "@/lib/i18n/types";
 import type { PortfolioHeroSettings } from "@/lib/types";
+import { heroHeightStyle, type PageHeroSettings } from "@/lib/page-settings";
 import { portfolioHero as defaultSettings } from "@/lib/data/seed";
 import { href, t } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ interface Props {
   intervalMs?: number;
   /** Legibility scrim strength, 0–100. */
   scrim?: number;
+  heroControls: PageHeroSettings;
   /** Copy overrides from the page manager; empty values keep the CMS defaults. */
   copy?: { eyebrow?: string; titleFa?: string; titleEn?: string; subtitle?: string };
   video: { src: string; poster: string };
@@ -42,13 +44,13 @@ function cardClassName(style: PortfolioHeroSettings["instructorCardStyle"]): str
  * the end side, and the photograph kept as a dimmed backdrop so the typography —
  * not the photo — carries the page.
  */
-export function PortfolioHero({ locale, background, slides, intervalMs, scrim, copy, video, instructor, settings }: Props) {
+export function PortfolioHero({ locale, background, slides, intervalMs, scrim, heroControls, copy, video, instructor, settings }: Props) {
   const fa = locale === "fa";
   const cfg = { ...defaultSettings, ...settings };
 
   /* Page-manager copy wins; otherwise the CMS hero text; otherwise the seed. */
   const eyebrow = copy?.eyebrow || (fa ? cfg.eyebrowFa : cfg.eyebrowEn);
-  const titleOverride = copy?.titleFa || copy?.titleEn;
+  const titleOverride = fa ? copy?.titleFa : copy?.titleEn;
   const titleLine1 = titleOverride || (fa ? cfg.titleLine1Fa : cfg.titleLine1En);
   const titleLine2 = titleOverride ? "" : (fa ? cfg.titleLine2Fa : cfg.titleLine2En);
   const desc = copy?.subtitle || (fa ? cfg.descFa : cfg.descEn);
@@ -65,14 +67,16 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
     : ["Pattern design", "Textile & wallpaper", "Art in space"];
 
   return (
-    <section data-portfolio-hero className="relative isolate overflow-hidden bg-[#0d1512] text-white">
+    <section data-portfolio-hero className="hero-managed-height relative isolate overflow-hidden bg-[#0d1512] text-white" style={heroHeightStyle(heroControls)}>
       {/* ── Backdrop: a short sequence of related photographs ── */}
       <CinematicBackdrop
         slides={slides?.length ? slides : [{ src: background }]}
         scrim="light"
         tint={scrim}
+        focusX={heroControls.focusX}
+        focusY={heroControls.focusY}
         priority
-        interval={intervalMs && intervalMs > 0 ? intervalMs : 7000}
+        interval={intervalMs ?? 7000}
       />
       {/* Seam rule: where the plate begins on desktop */}
       <div
