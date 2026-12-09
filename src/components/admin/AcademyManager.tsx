@@ -36,6 +36,8 @@ import {
 import Link from "next/link";
 import { cn, href, t } from "@/lib/utils";
 import { effectiveLiveStatus, isFreePrice, safeExternalHttpsUrl } from "@/lib/academy-live";
+import { isSavedEvent } from "@/lib/academy/broadcast-ready";
+import { isPublicArtist } from "@/lib/artist/public-profile";
 import { Button } from "@/components/ui/Button";
 import { Field, Input, Select, Textarea } from "@/components/ui/Input";
 import { AcademyAnalytics } from "@/components/admin/AcademyAnalytics";
@@ -998,11 +1000,11 @@ function WorkshopEventSection({
               <p className="text-xs leading-6">
                 {broadcastReady
                   ? "ورکشاپ ذخیره شد. با دکمهٔ زیر وارد اتاق پخش زنده شوید."
-                  : "پس از تکمیل اطلاعات، از دکمهٔ «ذخیره و رفتن به پخش» در پایین مودال استفاده کنید."}
+                  : "پس از تکمیل اطلاعات، از دکمهٔ «ذخیره و آماده‌سازی پخش» در پایین مودال استفاده کنید."}
               </p>
               {broadcastReady ? (
                 <Link
-                  href={`/fa/academy/${slug}/broadcast`}
+                  href={`/fa/academy/${encodeURIComponent(slug)}/broadcast`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
@@ -1018,7 +1020,7 @@ function WorkshopEventSection({
                 <div className="rounded-lg border border-dashed border-emerald-300 bg-white/60 px-4 py-3 text-xs">
                   {unavailable
                     ? "این رویداد پایان یافته یا لغو شده است."
-                    : "ابتدا ورکشاپ را با دکمهٔ «ذخیره و رفتن به پخش» در پایین مودال ذخیره کنید."}
+                    : "ابتدا ورکشاپ را با دکمهٔ «ذخیره و آماده‌سازی پخش» در پایین مودال ذخیره کنید."}
                 </div>
               )}
             </div>
@@ -1080,8 +1082,8 @@ function JoinLinkCopier({ slug }: { slug: string }) {
   const [copied, setCopied] = useState(false);
   const [copyError, setCopyError] = useState(false);
   const link = typeof window !== "undefined"
-    ? `${window.location.origin}/fa/academy/${slug}/live`
-    : `/fa/academy/${slug}/live`;
+    ? `${window.location.origin}/fa/academy/${encodeURIComponent(slug)}/live`
+    : `/fa/academy/${encodeURIComponent(slug)}/live`;
 
   const copy = async () => {
     setCopyError(false);
@@ -1148,7 +1150,7 @@ function EventQuickStart({
             </p>
             {cameraBroadcast ? (
               <Link
-                href={`/fa/academy/${slug}/broadcast`}
+                href={`/fa/academy/${encodeURIComponent(slug)}/broadcast`}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-disabled={unavailable}
@@ -1170,7 +1172,7 @@ function EventQuickStart({
         </div>
       ) : (
         <p className="mt-3 rounded-lg bg-white px-3 py-2 text-sm font-medium text-amber-900">
-          اول رویداد را اضافه و با دکمهٔ «ذخیره» بالای پنل ثبت کنید؛ بعد دکمهٔ شروع پخش اینجا فعال می‌شود.
+          برای فعال شدن لینک‌ها، رویداد را ذخیره کنید. برای پخش دوربین از دکمهٔ «ذخیره و آماده‌سازی پخش» پایین فرم استفاده کنید.
         </p>
       )}
     </section>
@@ -1219,7 +1221,7 @@ function WebinarEventSection({
   }, []);
 
   const unavailable = displayStatus === "ended" || displayStatus === "cancelled";
-  const broadcastReady = saved && stream.source === "camera" && !unavailable;
+  const broadcastReady = saved && live.isOnline && stream.source === "camera" && !unavailable;
 
   return (
     <div className="space-y-4">
@@ -1228,7 +1230,7 @@ function WebinarEventSection({
         saved={saved}
         status={displayStatus}
         kind="وبینار"
-        isOnline
+        isOnline={live.isOnline}
         source={stream.source}
         meetingUrl={safeExternalHttpsUrl(stream.hlsUrl)?.href ?? null}
       />
@@ -1436,13 +1438,13 @@ function WebinarEventSection({
             <p className="text-xs leading-6">
               {broadcastReady
                 ? "وبینار ذخیره شد. با کلیک روی دکمهٔ زیر وارد اتاق پخش زنده می‌شوید و می‌توانید دوربین و میکروفون خود را فعال کنید. همچنین دکمهٔ همین رنگی در پایین مودال هم شما را مستقیم به اتاق پخش می‌برد."
-                : "پس از تکمیل اطلاعات، از دکمهٔ «ذخیره و رفتن به پخش» در پایین مودال استفاده کنید؛ هم‌زمان ذخیره شده و مستقیم وارد اتاق پخش می‌شوید."}
+                : "پس از تکمیل اطلاعات، از دکمهٔ «ذخیره و آماده‌سازی پخش» در پایین مودال استفاده کنید؛ پس از ذخیره، دکمهٔ ورود به اتاق فعال می‌شود."}
             </p>
 
             {/* ── دکمه ورود به پخش ── */}
             {broadcastReady ? (
               <Link
-                href={`/fa/academy/${slug}/broadcast`}
+                href={`/fa/academy/${encodeURIComponent(slug)}/broadcast`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={cn(
@@ -1458,7 +1460,7 @@ function WebinarEventSection({
               <div className="rounded-lg border border-dashed border-rose-300 bg-white/60 px-4 py-3 text-xs text-rose-800">
                 {unavailable
                   ? "این رویداد پایان یافته یا لغو شده است؛ امکان ورود به پخش وجود ندارد."
-                  : "برای فعال‌شدن این دکمه، ابتدا وبینار را با دکمهٔ «ذخیره و رفتن به پخش» در پایین مودال ذخیره کنید."}
+                  : "برای فعال‌شدن این دکمه، ابتدا وبینار را با دکمهٔ «ذخیره و آماده‌سازی پخش» در پایین مودال ذخیره کنید."}
               </div>
             )}
           </div>
@@ -1610,6 +1612,7 @@ function ItemDrawer({
   onSave,
   onClose,
   registeredCount,
+  persistedData, allItems, saveToServer, saveErrorMessage,
   defaultType = "course",
 }: {
   item: EducationItem | null;
@@ -1618,23 +1621,32 @@ function ItemDrawer({
   onSave: (item: EducationItem, closeAfter?: boolean) => void;
   onClose: () => void;
   registeredCount: number;
+  persistedData: SiteContent | null;
+  allItems: EducationItem[];
+  saveToServer: () => Promise<void>;
+  saveErrorMessage: string | null;
   defaultType?: EducationType;
 }) {
   const isNew = item === null;
+  const [savingRoom, setSavingRoom] = useState(false);
+  const [roomError, setRoomError] = useState(false);
+  const [roomValidation, setRoomValidation] = useState("");
   const [form, setForm] = useState<EducationItem>(() => {
     if (item) return { ...item };
     const type = defaultType;
+    const defaultArtist = artists.find((artist) => artist.id === "artist-razieh-khairipour" && isPublicArtist(artist));
     return {
       id: makeId(),
       slug: "",
       type,
       ...BLANK_BASE,
+      authorId: type === "course" ? "" : defaultArtist?.id ?? "",
       videoFiles: type === "course" ? [] : undefined,
       liveEvent:
         type === "workshop"
-          ? { ...DEFAULT_WORKSHOP_LIVE }
+          ? { ...DEFAULT_WORKSHOP_LIVE, instructorId: defaultArtist?.id }
           : type === "webinar"
-          ? { ...DEFAULT_WEBINAR_LIVE }
+          ? { ...DEFAULT_WEBINAR_LIVE, instructorId: defaultArtist?.id }
           : undefined,
     };
   });
@@ -1666,18 +1678,46 @@ function ItemDrawer({
     onSave(saved, closeAfter);
   };
 
-  const effectiveSlug = form.slug.trim() || makeSlug(form.title.fa || form.title.en);
+  const saveRoom = async () => {
+    if (savingRoom) return;
+    const slug = form.slug.trim() || makeSlug(form.title.fa || form.title.en);
+    if (/[/?#%]/.test(slug) || allItems.some((item) => item.id !== form.id && item.slug === slug)) {
+      setRoomValidation("اسلاگ باید یکتا و بدون /، ؟، # یا % باشد.");
+      return;
+    }
+    if (!categories.some((category) => category.id === form.categoryId) || !artists.some((artist) => artist.id === form.authorId && isPublicArtist(artist))) {
+      setRoomValidation("برای ذخیره، دسته‌بندی و صاحب محتوای تأییدشده را انتخاب کنید.");
+      return;
+    }
+    setRoomValidation("");
+    setSavingRoom(true);
+    setRoomError(false);
+    const next = { ...form, slug, ...(form.liveEvent ? { liveEvent: { ...form.liveEvent, registeredCount } } : {}) };
+    setForm(next);
+    onSave(next, false);
+    try {
+      await saveToServer();
+    } catch {
+      setRoomError(true);
+    } finally {
+      setSavingRoom(false);
+    }
+  };
+
+  const effectiveSlug = form.slug;
   const isLiveEvent = form.type === "webinar" || form.type === "workshop";
   const isCameraMode = isLiveEvent
     && form.liveEvent?.isOnline !== false
     && (form.liveEvent?.webinarStream?.source ?? "camera") === "camera";
-  const broadcastReady = !isNew && isCameraMode;
+  const savedEvent = isSavedEvent(form, persistedData);
+  const eventUnavailable = form.liveEvent && ["ended", "cancelled"].includes(eventStatusOf(form.liveEvent));
+  const broadcastReady = savedEvent && isCameraMode && form.liveEvent?.isOnline === true && !eventUnavailable;
 
   const tc = TYPE_COLORS[form.type];
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" dir="rtl">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/40 backdrop-blur-[2px]" onClick={() => { if (!savingRoom) onClose(); }} />
 
       <div className="relative flex w-full max-w-3xl max-h-[92vh] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl">
         {/* Header — type-aware color accent */}
@@ -1700,16 +1740,16 @@ function ItemDrawer({
               {!isNew && <p className="text-[11px] text-white/60">{form.slug}</p>}
             </div>
           </div>
-          <button onClick={onClose} className="text-white/60 hover:text-white">
+          <button onClick={onClose} disabled={savingRoom} className="text-white/60 hover:text-white">
             <X className="h-5 w-5" />
           </button>
         </div>
 
         {/* Scrollable body */}
-        <div className="flex-1 overflow-y-auto p-6 space-y-5">
+        <fieldset disabled={savingRoom} className="flex-1 min-h-0 overflow-y-auto p-6 space-y-5">
 
           {/* Save-success banner when we just saved and stayed (for broadcast flow) */}
-          {!isNew && broadcastReady && (
+          {broadcastReady && (
             <div className="flex items-start gap-2 rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-800">
               <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 mt-0.5" />
               <div>
@@ -1875,7 +1915,7 @@ function ItemDrawer({
               </Field>
               <Field label="دسته‌بندی">
                 <Select value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
-                  <option value="">بدون دسته‌بندی</option>
+                  <option value="">انتخاب دسته‌بندی (الزامی)…</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{t(c.name, "fa")}</option>
                   ))}
@@ -1887,13 +1927,20 @@ function ItemDrawer({
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="دسته‌بندی">
                 <Select value={form.categoryId} onChange={(e) => set("categoryId", e.target.value)}>
-                  <option value="">بدون دسته‌بندی</option>
+                  <option value="">انتخاب دسته‌بندی (الزامی)…</option>
                   {categories.map((c) => (
                     <option key={c.id} value={c.id}>{t(c.name, "fa")}</option>
                   ))}
                 </Select>
               </Field>
-              <div />
+              <Field label="صاحب محتوای آکادمی (الزامی)">
+                <Select value={form.authorId} onChange={(e) => set("authorId", e.target.value)}>
+                  <option value="">انتخاب کنید…</option>
+                  {artists.filter(isPublicArtist).map((artist) => (
+                    <option key={artist.id} value={artist.id}>{t(artist.name, "fa")}</option>
+                  ))}
+                </Select>
+              </Field>
             </div>
           )}
 
@@ -2023,7 +2070,7 @@ function ItemDrawer({
               onChange={(v) => set("liveEvent", v)}
               slug={form.slug}
               registeredCount={registeredCount}
-              saved={!isNew}
+              saved={savedEvent}
               artists={artists}
               publishedAt={form.publishedAt ?? ""}
               onPublishedAtChange={(v) => set("publishedAt", v)}
@@ -2037,21 +2084,26 @@ function ItemDrawer({
               onChange={(v) => set("liveEvent", v)}
               slug={form.slug}
               registeredCount={registeredCount}
-              saved={!isNew}
+              saved={savedEvent}
               artists={artists}
               publishedAt={form.publishedAt ?? ""}
               onPublishedAtChange={(v) => set("publishedAt", v)}
             />
           )}
-        </div>
+        </fieldset>
 
+        {/* Saving the content document also saves any other local admin changes. */}
+        {isLiveEvent && isCameraMode && !broadcastReady && !eventUnavailable && (
+          <p className="border-t border-border bg-background-secondary px-6 pt-3 text-xs text-muted">آماده‌سازی پخش، همهٔ تغییرات ذخیره‌نشدهٔ پنل را نیز ثبت می‌کند.</p>
+        )}
         {/* Footer */}
         <div className="flex shrink-0 items-center justify-end gap-3 border-t border-border bg-background-secondary rounded-b-2xl px-6 py-4">
-          <Button variant="ghost" onClick={onClose}>انصراف</Button>
-          {isLiveEvent && isCameraMode && (
+          <Button variant="ghost" onClick={onClose} disabled={savingRoom}>انصراف</Button>
+          {(roomValidation || roomError) && <p role="alert" className="text-xs text-red-700">{roomValidation || saveErrorMessage || "ذخیره روی سرور انجام نشد؛ پیش‌نویس حفظ شده است. دوباره تلاش کنید."}</p>}
+          {isLiveEvent && isCameraMode && !eventUnavailable && (
             broadcastReady ? (
               <Link
-                href={`/fa/academy/${effectiveSlug}/broadcast`}
+                href={`/fa/academy/${encodeURIComponent(effectiveSlug)}/broadcast`}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 rounded-lg bg-rose-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-rose-700 transition-colors"
@@ -2063,15 +2115,16 @@ function ItemDrawer({
             ) : (
               <button
                 type="button"
-                onClick={() => handleSave(false)}
+                onClick={() => { void saveRoom(); }}
+                disabled={savingRoom}
                 className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition-colors"
               >
                 <Camera className="h-4 w-4" />
-                {form.type === "workshop" ? "ذخیره و رفتن به پخش" : "ذخیره و رفتن به پخش"}
+                {savingRoom ? "در حال ذخیره…" : "ذخیره و آماده‌سازی پخش"}
               </button>
             )
           )}
-          <Button onClick={() => handleSave(true)}>
+          <Button onClick={() => handleSave(true)} disabled={savingRoom}>
             {isNew ? "افزودن" : "ذخیره تغییرات"}
           </Button>
         </div>
@@ -2282,9 +2335,9 @@ const PANEL_TABS: { id: PanelTab; label: string; icon: React.ReactNode; color: s
 ];
 
 export function AcademyManager({
-  data, update, locale,
+  data, persistedData, update, save, saveErrorMessage, locale,
 }: {
-  data: SiteContent; update: (patch: Partial<SiteContent>) => void; locale: Locale;
+  data: SiteContent; persistedData: SiteContent | null; update: (patch: Partial<SiteContent>) => void; save: () => Promise<void>; saveErrorMessage: string | null; locale: Locale;
 }) {
   const [panel, setPanel] = useState<PanelTab>("course");
   const isAnalytics = panel === "analytics";
@@ -2524,6 +2577,10 @@ export function AcademyManager({
           item={editItem === "new" ? null : editItem}
           artists={artists}
           categories={categories}
+          persistedData={persistedData}
+          allItems={education}
+          saveToServer={save}
+          saveErrorMessage={saveErrorMessage}
           registeredCount={editItem === "new" ? 0 : registrationCounts ? registrationCounts[editItem.slug] ?? 0 : editItem.liveEvent?.registeredCount ?? 0}
           onSave={handleSave}
           onClose={() => setEditItem(null)}

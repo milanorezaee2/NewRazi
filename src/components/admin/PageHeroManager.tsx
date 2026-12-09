@@ -21,6 +21,7 @@ const INTERVAL_OPTIONS = [
   { value: 0, label: "بدون چرخش (تصویر ثابت)" },
   { value: 5000, label: "۵ ثانیه" },
   { value: 7000, label: "۷ ثانیه" },
+  { value: 7500, label: "۷٫۵ ثانیه" },
   { value: 9000, label: "۹ ثانیه" },
   { value: 12000, label: "۱۲ ثانیه" },
 ];
@@ -333,6 +334,33 @@ export function PageHeroManager({
           </Field>
         </div>
 
+        {/* Responsive size and photo framing. Zero minimum keeps the original layout. */}
+        <div className="rounded-xl border border-border bg-white p-4">
+          <h3 className="text-sm font-semibold text-foreground">اندازه و قاب پس‌زمینه</h3>
+          <p className="mt-1 text-xs leading-6 text-muted">
+            ارتفاع، حداقل اندازه است؛ هیرو برای نمایش کامل محتوا در صورت نیاز بزرگ‌تر می‌شود. صفر یعنی اندازهٔ خودکار فعلی.
+          </p>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            <Field label="حداقل ارتفاع در موبایل (پیکسل)">
+              <Input type="number" min={0} max={2200} step={10} value={hero.minHeightMobile}
+                onChange={(event) => patch({ minHeightMobile: Math.min(2200, Math.max(0, Number(event.target.value) || 0)) })} />
+            </Field>
+            <Field label="حداقل ارتفاع در دسکتاپ و تبلت (پیکسل)">
+              <Input type="number" min={0} max={2200} step={10} value={hero.minHeightDesktop}
+                onChange={(event) => patch({ minHeightDesktop: Math.min(2200, Math.max(0, Number(event.target.value) || 0)) })} />
+            </Field>
+            <Field label={`موقعیت افقی تصویر — ${hero.focusX}٪`}>
+              <input type="range" min={0} max={100} value={hero.focusX}
+                onChange={(event) => patch({ focusX: Number(event.target.value) })} className="mt-2 w-full accent-accent" />
+            </Field>
+            <Field label={`موقعیت عمودی تصویر — ${hero.focusY}٪`}>
+              <input type="range" min={0} max={100} value={hero.focusY}
+                onChange={(event) => patch({ focusY: Number(event.target.value) })} className="mt-2 w-full accent-accent" />
+            </Field>
+          </div>
+          <p className="mt-3 text-[11px] text-muted">موقعیت ۵۰٪، تصویر را در مرکز قاب نگه می‌دارد. این تنظیمات برای تمام فریم‌های این صفحه اعمال می‌شوند.</p>
+        </div>
+
         {/* Copy overrides */}
         <div className="rounded-xl border border-border bg-white p-4">
           <button
@@ -377,7 +405,7 @@ export function PageHeroManager({
           <div className="relative aspect-[4/5] sm:aspect-[16/10] lg:aspect-[4/5]">
             {active?.src ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={active.src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <img src={active.src} alt="" className="absolute inset-0 h-full w-full object-cover" style={{ objectPosition: `${hero.focusX}% ${hero.focusY}%` }} />
             ) : (
               <div className="absolute inset-0 grid place-items-center text-xs text-white/40">بدون فریم</div>
             )}
@@ -405,7 +433,7 @@ export function PageHeroManager({
           </div>
         </div>
         <p className="mt-2 text-center text-[11px] text-muted">
-          پیش‌نمایش تقریبی — تغییرات بعد از «ذخیره» روی سایت اعمال می‌شود.
+          پیش‌نمایش تقریبی قاب تصویر — اندازهٔ واقعی پس از ذخیره در صفحهٔ زنده دیده می‌شود.
         </p>
       </div>
 

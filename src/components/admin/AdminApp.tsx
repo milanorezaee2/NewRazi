@@ -169,6 +169,8 @@ export function AdminApp() {
   const [data, setData] = useState<SiteContent | null>(null);
   const dataRef = useRef<SiteContent | null>(null);
   const [contentEtag, setContentEtag] = useState<string | null>(null);
+  const [persistedData, setPersistedData] = useState<SiteContent | null>(null);
+  const savingRef = useRef(false);
   const [section, setSection] = useState<Section>("dashboard");
   const [status, setStatus] = useState<"idle" | "saving" | "ok" | "error">("idle");
   const [saveError, setSaveError] = useState<"conflict" | "error" | "relationships" | null>(null);
@@ -192,6 +194,7 @@ export function AdminApp() {
       if (!response.etag) throw new Error("admin/content response missing ETag");
       dataRef.current = response.data;
       setData(response.data);
+      setPersistedData(response.data);
       setContentEtag(response.etag);
       setDirty(false);
       setStatus("idle");
@@ -228,19 +231,21 @@ export function AdminApp() {
   }, []);
 
   const save = async () => {
-    if (!data) return;
+    if (savingRef.current) throw new Error("save_in_progress");
+    const savedSnapshot = dataRef.current;
+    if (!savedSnapshot) throw new Error("content_not_loaded");
     if (!contentEtag) {
       setStatus("error");
       setSaveError("error");
-      return;
+      throw new Error("missing_etag");
     }
 
-    const savedSnapshot = data;
+    savingRef.current = true;
     setStatus("saving");
     setSaveError(null);
     setRelationErrorMessage(null);
     try {
-      const response = await adminFetch<{ ok: true }>({
+      const response = await adminFetch<{ ok: true; data: SiteContent }>({
         method: "PUT",
         headers: {
           "content-type": "application/json",
@@ -250,6 +255,7 @@ export function AdminApp() {
       });
       if (!response.etag) throw new Error("admin/content response missing ETag");
       setContentEtag(response.etag);
+      setPersistedData(response.data.data);
       const hasNewChanges = dataRef.current !== savedSnapshot;
       setDirty(hasNewChanges);
       setStatus(hasNewChanges ? "idle" : "ok");
@@ -276,6 +282,8 @@ export function AdminApp() {
         setSaveError("error");
       }
       throw e;
+    } finally {
+      savingRef.current = false;
     }
   };
 
@@ -298,6 +306,7 @@ export function AdminApp() {
       if (!latest.etag) throw new Error("admin/content response missing ETag");
       dataRef.current = latest.data;
       setData(latest.data);
+      setPersistedData(latest.data);
       setContentEtag(latest.etag);
       setDirty(false);
       setLoadError(null);
@@ -587,7 +596,10 @@ export function AdminApp() {
                 <PortfoliosManager data={data} update={update} locale={locale} />
               )}
               {section === "education" && (
-                <AcademyManager data={data} update={update} locale={locale} />
+                <AcademyManager data={data} persistedData={persistedData} update={update} save={save} locale={locale}
+                  saveErrorMessage={saveError === "conflict" ? "تغییر هم‌زمان در سرور؛ پیش‌نویس شما حفظ شده است. مودال را ببندید و پیام پنل را بررسی کنید."
+                    : saveError === "relationships" ? relationErrorMessage
+                    : saveError ? "ذخیره تأیید نشد؛ پیش‌نویس حفظ شده است. مودال را ببندید و پیام پنل را بررسی کنید." : null} />
               )}
               {section === "banners" && (
                 <BannersEditor

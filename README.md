@@ -124,3 +124,18 @@ features were deleted with them.
 - [EMAIL-LOGIN.md](EMAIL-LOGIN.md) · [GOOGLE-SIGNIN.md](GOOGLE-SIGNIN.md) · [LOGIN-METHODS-IR.md](LOGIN-METHODS-IR.md)
 - [SECURITY-CHECKLIST.md](SECURITY-CHECKLIST.md) · [MEDIA-DELIVERY-IR.md](MEDIA-DELIVERY-IR.md)
 - [STACKBLITZ.md](STACKBLITZ.md) · [DEPLOY-ISSUES.md](DEPLOY-ISSUES.md) · [MOBILE-ADMIN-PWA.md](MOBILE-ADMIN-PWA.md)
+
+## GitHub Pages read-only preview
+
+The `GitHub Pages static preview` workflow renders a read-only snapshot of the public
+portfolio and academy from the repository's seed content. Pushes to `main` or
+`arena/f956a0a9-newrazi` rebuild the snapshot. Changes must be committed and pushed
+before they appear online. Runtime admin edits and uploaded files are not synced to
+GitHub Pages. Login, admin, forms, live events, and interactive controls requiring a
+server or client-side application are not functional in this snapshot. Use the normal
+Node deployment for the full site.
+
+GitHub Pages must use **GitHub Actions** as its source, and the `github-pages`
+environment must allow the branch that runs the deployment. To test locally, start
+`npm run dev -- --hostname 127.0.0.1 --port 3100`, then run
+`node scripts/pages/snapshot.mjs`. The generated `pages-output/` is ignored by Git.

@@ -11,7 +11,8 @@ function adminReturnPath(locale: string): string {
     if (!raw) return fallback;
     const target = new URL(raw, window.location.origin);
     const inAdmin = target.pathname === fallback || target.pathname.startsWith(`${fallback}/`);
-    if (target.origin !== window.location.origin || !inAdmin) return fallback;
+    const inBroadcast = new RegExp(`^/${locale}/academy/[^/]+/broadcast$`).test(target.pathname);
+    if (target.origin !== window.location.origin || (!inAdmin && !inBroadcast)) return fallback;
     return `${target.pathname}${target.search}${target.hash}`;
   } catch {
     return fallback;

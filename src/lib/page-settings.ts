@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /**
  * Page-level settings for the two public pages.
  *
@@ -23,6 +25,12 @@ export interface PageHeroSettings {
   intervalMs: number;
   /** Legibility scrim strength, 0–100. Lower = brighter photograph. */
   scrim: number;
+  /** Background focal point, expressed as percentages. */
+  focusX: number;
+  focusY: number;
+  /** Optional minimum height; 0 keeps the existing content-driven layout. */
+  minHeightMobile: number;
+  minHeightDesktop: number;
   /** Optional overrides — empty means "use the built-in copy". */
   eyebrowFa?: string;
   eyebrowEn?: string;
@@ -81,7 +89,11 @@ export const DEFAULT_PAGES: PagesSettings = {
         { id: "pf-4", src: "/images/portfolios/hero-03.jpg", captionFa: "میز طراحی", captionEn: "The drawing table" },
       ],
       intervalMs: 7000,
-      scrim: 60,
+      scrim: 35,
+      focusX: 50,
+      focusY: 50,
+      minHeightMobile: 0,
+      minHeightDesktop: 0,
       eyebrowFa: "",
       eyebrowEn: "",
       titleFa: "",
@@ -100,7 +112,11 @@ export const DEFAULT_PAGES: PagesSettings = {
         { id: "ac-4", src: "/images/hero/hero-preview-02.jpg", captionFa: "رنگ‌بندی نهایی", captionEn: "Colourway" },
       ],
       intervalMs: 7500,
-      scrim: 60,
+      scrim: 35,
+      focusX: 50,
+      focusY: 50,
+      minHeightMobile: 0,
+      minHeightDesktop: 0,
       eyebrowFa: "",
       eyebrowEn: "",
       titleFa: "",
@@ -112,9 +128,14 @@ export const DEFAULT_PAGES: PagesSettings = {
   },
 };
 
-function clampScrim(value: unknown): number {
-  if (typeof value !== "number" || !Number.isFinite(value)) return 60;
+function clampScrim(value: unknown, fallback: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
   return Math.min(90, Math.max(10, Math.round(value)));
+}
+
+function boundedNumber(value: unknown, fallback: number, max: number): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  return Math.min(max, Math.max(0, Math.round(value)));
 }
 
 function clampInterval(value: unknown, fallback: number): number {
@@ -181,7 +202,11 @@ function normalizePage(page: unknown, defaults: PageSettings, vocabulary: readon
     hero: {
       slides: normalizeSlides(hero.slides, defaults.hero.slides),
       intervalMs: clampInterval(hero.intervalMs, defaults.hero.intervalMs),
-      scrim: clampScrim(hero.scrim),
+      scrim: clampScrim(hero.scrim, defaults.hero.scrim),
+      focusX: boundedNumber(hero.focusX, defaults.hero.focusX, 100),
+      focusY: boundedNumber(hero.focusY, defaults.hero.focusY, 100),
+      minHeightMobile: boundedNumber(hero.minHeightMobile, defaults.hero.minHeightMobile, 2200),
+      minHeightDesktop: boundedNumber(hero.minHeightDesktop, defaults.hero.minHeightDesktop, 2200),
       eyebrowFa: normalizeText(hero.eyebrowFa),
       eyebrowEn: normalizeText(hero.eyebrowEn),
       titleFa: normalizeText(hero.titleFa),
@@ -217,4 +242,13 @@ export function heroSlides(pages: PagesSettings, page: PageKey, locale: "fa" | "
     src: slide.src,
     caption: (locale === "fa" ? slide.captionFa : slide.captionEn) ?? slide.captionFa ?? slide.captionEn,
   }));
+}
+
+/** The hero can grow to a configured minimum without ever clipping its content. */
+export function heroHeightStyle(hero: PageHeroSettings): CSSProperties | undefined {
+  if (!hero.minHeightMobile && !hero.minHeightDesktop) return undefined;
+  return {
+    "--hero-min-height-mobile": `${hero.minHeightMobile}px`,
+    "--hero-min-height-desktop": `${hero.minHeightDesktop}px`,
+  } as CSSProperties;
 }

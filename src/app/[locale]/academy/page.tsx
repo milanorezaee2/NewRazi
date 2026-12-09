@@ -33,7 +33,7 @@ import { enrichPortfolio } from "@/lib/data/queries";
 import { isPublishedPortfolio, isStudioPortfolio } from "@/lib/artist/portfolio";
 import { getCspNonce } from "@/lib/security/nonce";
 import { getEditableRouteMetadata } from "@/lib/site-seo";
-import { heroSlides, isSectionVisible, resolvePages } from "@/lib/page-settings";
+import { heroHeightStyle, heroSlides, isSectionVisible, resolvePages } from "@/lib/page-settings";
 
 export const dynamic = "force-dynamic";
 
@@ -260,26 +260,28 @@ export default async function AcademyPage({
       {academyBanners.map((banner) => <SiteContentBanner key={banner.id} banner={banner} locale={locale} />)}
 
       {/* ── Hero ──────────────────────────────────────────────── */}
-      <section className="relative isolate overflow-hidden bg-[#0c1018] text-white">
+      <section className="hero-managed-height relative isolate overflow-hidden bg-[#0c1018] text-white" style={heroHeightStyle(pages.academy.hero)}>
         {/* Four frames from the school's own material: ornament, the making,
             a repeat study, and a finished colourway. */}
         <CinematicBackdrop
           slides={academySlides.length ? academySlides : [{ src: "/images/education/e04.jpg" }]}
           scrim="light"
           tint={pages.academy.hero.scrim}
+          focusX={pages.academy.hero.focusX}
+          focusY={pages.academy.hero.focusY}
           priority
-          interval={pages.academy.hero.intervalMs > 0 ? pages.academy.hero.intervalMs : 7500}
+          interval={pages.academy.hero.intervalMs}
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_55%_at_80%_0%,rgba(201,162,39,0.16)_0%,rgba(12,16,24,0)_60%)]" />
 
-        <div className="container-x relative z-10 pb-16 pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1.5rem)] md:pb-20 md:pt-[calc(var(--announce-h,0px)+var(--header-h)+2.25rem)]">
+        <div className="container-x relative z-10 pb-[30px] pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1.5rem)] md:pb-[46px] md:pt-[calc(var(--announce-h,0px)+var(--header-h)+2.25rem)]">
           {/* Rail */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-4 text-[10px] tracking-[0.26em] text-white/40" dir="ltr">
             <span>ROSIE ATELIER — ACADEMY</span>
             <span className="text-[#d6bc8e]/90">01 / SCHOOL</span>
           </div>
 
-          <div className="grid gap-10 py-9 md:py-12 lg:grid-cols-12 lg:items-center lg:gap-14">
+          <div className="grid scale-[0.97] gap-10 py-[8px] md:py-[20px] lg:grid-cols-12 lg:items-center lg:gap-14">
             {/* Copy */}
             <div className="min-w-0 lg:col-span-5">
               <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-[#d6bc8e]">

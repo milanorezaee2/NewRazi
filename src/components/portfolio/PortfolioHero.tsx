@@ -5,6 +5,7 @@ import { PortfolioHeroVideo } from "./PortfolioHeroVideo";
 import { Breadcrumb } from "@/components/ui/Breadcrumb";
 import type { Locale, Localized } from "@/lib/i18n/types";
 import type { PortfolioHeroSettings } from "@/lib/types";
+import { heroHeightStyle, type PageHeroSettings } from "@/lib/page-settings";
 import { portfolioHero as defaultSettings } from "@/lib/data/seed";
 import { href, t } from "@/lib/utils";
 
@@ -17,6 +18,7 @@ interface Props {
   intervalMs?: number;
   /** Legibility scrim strength, 0–100. */
   scrim?: number;
+  heroControls: PageHeroSettings;
   /** Copy overrides from the page manager; empty values keep the CMS defaults. */
   copy?: { eyebrow?: string; titleFa?: string; titleEn?: string; subtitle?: string };
   video: { src: string; poster: string };
@@ -42,13 +44,13 @@ function cardClassName(style: PortfolioHeroSettings["instructorCardStyle"]): str
  * the end side, and the photograph kept as a dimmed backdrop so the typography —
  * not the photo — carries the page.
  */
-export function PortfolioHero({ locale, background, slides, intervalMs, scrim, copy, video, instructor, settings }: Props) {
+export function PortfolioHero({ locale, background, slides, intervalMs, scrim, heroControls, copy, video, instructor, settings }: Props) {
   const fa = locale === "fa";
   const cfg = { ...defaultSettings, ...settings };
 
   /* Page-manager copy wins; otherwise the CMS hero text; otherwise the seed. */
   const eyebrow = copy?.eyebrow || (fa ? cfg.eyebrowFa : cfg.eyebrowEn);
-  const titleOverride = copy?.titleFa || copy?.titleEn;
+  const titleOverride = fa ? copy?.titleFa : copy?.titleEn;
   const titleLine1 = titleOverride || (fa ? cfg.titleLine1Fa : cfg.titleLine1En);
   const titleLine2 = titleOverride ? "" : (fa ? cfg.titleLine2Fa : cfg.titleLine2En);
   const desc = copy?.subtitle || (fa ? cfg.descFa : cfg.descEn);
@@ -65,14 +67,16 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
     : ["Pattern design", "Textile & wallpaper", "Art in space"];
 
   return (
-    <section data-portfolio-hero className="relative isolate overflow-hidden bg-[#0d1512] text-white">
+    <section data-portfolio-hero className="hero-managed-height relative isolate overflow-hidden bg-[#0d1512] text-white" style={heroHeightStyle(heroControls)}>
       {/* ── Backdrop: a short sequence of related photographs ── */}
       <CinematicBackdrop
         slides={slides?.length ? slides : [{ src: background }]}
         scrim="light"
         tint={scrim}
+        focusX={heroControls.focusX}
+        focusY={heroControls.focusY}
         priority
-        interval={intervalMs && intervalMs > 0 ? intervalMs : 7000}
+        interval={intervalMs ?? 7000}
       />
       {/* Seam rule: where the plate begins on desktop */}
       <div
@@ -80,7 +84,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
         className="pointer-events-none absolute inset-y-6 end-[7%] hidden w-px bg-gradient-to-b from-transparent via-white/20 to-transparent lg:block"
       />
 
-      <div className="container-x relative pb-14 pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1.5rem)] md:pb-16 md:pt-[calc(var(--announce-h,0px)+var(--header-h)+2.25rem)]">
+      <div className="container-x relative pb-[14px] pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1rem)] md:pb-[22px] md:pt-[calc(var(--announce-h,0px)+var(--header-h)+1.75rem)]">
         {/* ── Top rail ── */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-4">
           <Breadcrumb
@@ -96,7 +100,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
           </span>
         </div>
 
-        <div className="grid gap-10 py-9 md:py-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
+        <div className="grid scale-[0.93] gap-6 py-1 md:py-6 lg:py-1 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
           {/* ── Editorial column ── */}
           <div className="min-w-0">
             <div className="flex items-center gap-4">
@@ -107,14 +111,14 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
               </span>
             </div>
 
-            <h1 className="mt-5 font-display text-[clamp(2.05rem,7.4vw,4.9rem)] leading-[1.16] tracking-tight md:mt-6 md:leading-[1.14]">
+            <h1 className="mt-5 font-display text-[clamp(2.05rem,7.4vw,4.9rem)] leading-[1.16] tracking-tight md:mt-6 md:leading-[1.14] lg:text-[clamp(1.9rem,5.3vw,3.8rem)]">
               <span className="block">{titleLine1}</span>
               {titleLine2 && <span className="mt-1 block text-[#e4cba4]">{titleLine2}</span>}
             </h1>
 
-            <p className="mt-5 max-w-[46ch] text-[15px] leading-8 text-white/70 md:mt-6 md:text-base">{desc}</p>
+            <p className="mt-5 max-w-[46ch] text-[15px] leading-8 text-white/70 md:mt-6 md:text-base lg:mt-4">{desc}</p>
 
-            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3 md:mt-9">
+            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3 md:mt-9 lg:mt-4">
               <a
                 href="#works"
                 className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#e4cba4] px-7 text-sm font-semibold text-[#17201b] transition-colors hover:bg-[#f0ddbd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -132,7 +136,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
             </div>
 
             {/* Index of disciplines — numbered, hairline ruled */}
-            <dl className="mt-9 grid grid-cols-3 gap-x-4 border-t border-white/12 pt-4 md:mt-11">
+            <dl className="mt-9 grid grid-cols-3 gap-x-4 border-t border-white/12 pt-4 md:mt-11 lg:mt-5">
               {disciplines.map((label, index) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-[10px] tabular-nums tracking-[0.28em] text-[#d6bc8e]/70" dir="ltr">
@@ -145,7 +149,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
           </div>
 
           {/* ── Framed video plate ── */}
-          <div className="relative min-w-0">
+          <div className="relative mx-auto w-[calc(100%-min(120px,22%))] min-w-0 lg:w-[max(60%,calc(88%-178px))] lg:justify-self-center">
             <div className="relative rounded-[26px] border border-white/12 bg-white/[0.04] p-2.5 shadow-[0_40px_90px_-50px_rgba(0,0,0,0.95)] backdrop-blur-[2px]">
               <PortfolioHeroVideo
                 src={video.src}

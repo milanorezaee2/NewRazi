@@ -65,6 +65,7 @@ export default async function PortfolioPage({
         slides={heroSlides(pages, "portfolio", locale)}
         intervalMs={pages.portfolio.hero.intervalMs}
         scrim={pages.portfolio.hero.scrim}
+        heroControls={pages.portfolio.hero}
         copy={{
           eyebrow: (locale === "fa" ? pages.portfolio.hero.eyebrowFa : pages.portfolio.hero.eyebrowEn) ?? "",
           titleFa: pages.portfolio.hero.titleFa ?? "",
