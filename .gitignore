@@ -67,3 +67,6 @@ next-env.d.ts
 
 dist.zip
 downloads/*.zip
+
+# Generated GitHub Pages preview (built by Actions)
+/pages-output/
