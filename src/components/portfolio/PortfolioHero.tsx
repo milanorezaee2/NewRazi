@@ -107,14 +107,14 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
               </span>
             </div>
 
-            <h1 className="mt-5 font-display text-[clamp(2.05rem,7.4vw,4.9rem)] leading-[1.16] tracking-tight md:mt-6 md:leading-[1.14] lg:text-[clamp(2.05rem,6vw,4.3rem)]">
+            <h1 className="mt-5 font-display text-[clamp(2.05rem,7.4vw,4.9rem)] leading-[1.16] tracking-tight md:mt-6 md:leading-[1.14] lg:text-[clamp(1.9rem,5.3vw,3.8rem)]">
               <span className="block">{titleLine1}</span>
               {titleLine2 && <span className="mt-1 block text-[#e4cba4]">{titleLine2}</span>}
             </h1>
 
             <p className="mt-5 max-w-[46ch] text-[15px] leading-8 text-white/70 md:mt-6 md:text-base lg:mt-4">{desc}</p>
 
-            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3 md:mt-9 lg:mt-6">
+            <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:gap-3 md:mt-9 lg:mt-4">
               <a
                 href="#works"
                 className="group inline-flex min-h-12 items-center justify-center gap-3 rounded-full bg-[#e4cba4] px-7 text-sm font-semibold text-[#17201b] transition-colors hover:bg-[#f0ddbd] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
@@ -132,7 +132,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
             </div>
 
             {/* Index of disciplines — numbered, hairline ruled */}
-            <dl className="mt-9 grid grid-cols-3 gap-x-4 border-t border-white/12 pt-4 md:mt-11 lg:mt-7">
+            <dl className="mt-9 grid grid-cols-3 gap-x-4 border-t border-white/12 pt-4 md:mt-11 lg:mt-5">
               {disciplines.map((label, index) => (
                 <div key={label} className="min-w-0">
                   <dt className="text-[10px] tabular-nums tracking-[0.28em] text-[#d6bc8e]/70" dir="ltr">
@@ -145,7 +145,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
           </div>
 
           {/* ── Framed video plate ── */}
-          <div className="relative mx-auto w-[calc(100%-min(71px,12%))] min-w-0 lg:w-[calc(88%-71px)] lg:justify-self-center">
+          <div className="relative mx-auto w-[calc(100%-min(120px,22%))] min-w-0 lg:w-[max(60%,calc(88%-178px))] lg:justify-self-center">
             <div className="relative rounded-[26px] border border-white/12 bg-white/[0.04] p-2.5 shadow-[0_40px_90px_-50px_rgba(0,0,0,0.95)] backdrop-blur-[2px]">
               <PortfolioHeroVideo
                 src={video.src}
