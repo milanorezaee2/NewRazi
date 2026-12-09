@@ -28,6 +28,8 @@ test("an empty document resolves to the shipped defaults", () => {
   assert.deepEqual(pages.portfolio.hero.slides, DEFAULT_PAGES.portfolio.hero.slides);
   assert.equal(pages.portfolio.hero.intervalMs, 7000);
   assert.equal(pages.academy.hero.intervalMs, 7500);
+  assert.equal(pages.portfolio.hero.scrim, 35);
+  assert.equal(pages.academy.hero.scrim, 35);
   assert.equal(pages.portfolio.sections.length, PORTFOLIO_SECTIONS.length);
   assert.equal(pages.academy.sections.length, ACADEMY_SECTIONS.length);
   assert.ok(pages.portfolio.sections.every((section) => section.visible));

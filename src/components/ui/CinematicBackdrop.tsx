@@ -112,8 +112,8 @@ export function CinematicBackdrop({
                 : undefined
             }
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#0d1512]/86 via-[#0d1512]/52 to-[#0d1512]/20 rtl:bg-gradient-to-l" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0d1512] via-[#0d1512]/22 to-[#0d1512]/35 md:via-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-[#0d1512]/72 via-[#0d1512]/24 to-[#0d1512]/5 rtl:bg-gradient-to-l" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0d1512]/75 via-[#0d1512]/10 to-[#0d1512]/15 md:via-transparent" />
         </>
       ) : (
         <>
