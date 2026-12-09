@@ -169,7 +169,7 @@ export async function PUT(req: NextRequest) {
       NextResponse.json({ ok: false, error: "storage_write_failed" }, withNoStore({ status: 502 })),
     );
   }
-  const res = NextResponse.json({ ok: true }, withNoStore());
+  const res = NextResponse.json({ ok: true, data: safeBody }, withNoStore());
   res.headers.set("ETag", `"${savedEtag}"`);
   return applySecurityHeaders(req, res);
 }

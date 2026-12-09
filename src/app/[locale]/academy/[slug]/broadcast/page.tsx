@@ -16,7 +16,7 @@ export default async function BroadcastPage({ params }: Props) {
   // Admin-only
   const session = await getAdminSession();
   if (!session || session.role !== "admin") {
-    redirect(`/${locale}/login`);
+    redirect(`/admin/${locale}/login?next=${encodeURIComponent(`/${locale}/academy/${encodeURIComponent(slug)}/broadcast`)}`);
   }
 
   // Verify the event exists and is configured for camera streaming
