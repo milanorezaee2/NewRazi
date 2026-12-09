@@ -80,7 +80,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
         className="pointer-events-none absolute inset-y-6 end-[7%] hidden w-px bg-gradient-to-b from-transparent via-white/20 to-transparent lg:block"
       />
 
-      <div className="container-x relative pb-[42px] pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1.5rem)] md:pb-[50px] md:pt-[calc(var(--announce-h,0px)+var(--header-h)+2.25rem)]">
+      <div className="container-x relative pb-[22px] pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1.5rem)] md:pb-[30px] md:pt-[calc(var(--announce-h,0px)+var(--header-h)+2.25rem)]">
         {/* ── Top rail ── */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/12 pb-4">
           <Breadcrumb
@@ -96,7 +96,7 @@ export function PortfolioHero({ locale, background, slides, intervalMs, scrim, c
           </span>
         </div>
 
-        <div className="grid gap-10 py-[18px] md:py-[38px] lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
+        <div className="grid scale-[0.97] gap-10 py-[8px] md:py-[28px] lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.98fr)] lg:items-center lg:gap-14">
           {/* ── Editorial column ── */}
           <div className="min-w-0">
             <div className="flex items-center gap-4">
