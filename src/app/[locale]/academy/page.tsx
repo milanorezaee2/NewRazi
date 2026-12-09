@@ -272,14 +272,14 @@ export default async function AcademyPage({
         />
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(75%_55%_at_80%_0%,rgba(201,162,39,0.16)_0%,rgba(12,16,24,0)_60%)]" />
 
-        <div className="container-x relative z-10 pb-16 pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1.5rem)] md:pb-20 md:pt-[calc(var(--announce-h,0px)+var(--header-h)+2.25rem)]">
+        <div className="container-x relative z-10 pb-[50px] pt-[calc(var(--announce-h,0px)+var(--header-h-mobile)+1.5rem)] md:pb-[66px] md:pt-[calc(var(--announce-h,0px)+var(--header-h)+2.25rem)]">
           {/* Rail */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-4 text-[10px] tracking-[0.26em] text-white/40" dir="ltr">
             <span>ROSIE ATELIER — ACADEMY</span>
             <span className="text-[#d6bc8e]/90">01 / SCHOOL</span>
           </div>
 
-          <div className="grid gap-10 py-9 md:py-12 lg:grid-cols-12 lg:items-center lg:gap-14">
+          <div className="grid gap-10 py-[18px] md:py-[30px] lg:grid-cols-12 lg:items-center lg:gap-14">
             {/* Copy */}
             <div className="min-w-0 lg:col-span-5">
               <span className="inline-flex items-center gap-2 text-[11px] font-medium uppercase tracking-[0.2em] text-[#d6bc8e]">
